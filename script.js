@@ -1,16 +1,16 @@
 // ===================== CREDENCIAIS FIREBASE =====================
 const firebaseConfig = {
-  apiKey: "SUA_FIREBASE_API_KEY",
-  authDomain: "SEU_PROJETO.firebaseapp.com",
-  databaseURL: "https://SEU_PROJETO-default-rtdb.firebaseio.com",
-  projectId: "SEU_PROJETO",
-  storageBucket: "SEU_PROJETO.appspot.com",
-  messagingSenderId: "000000000000",
-  appId: "1:000000000000:web:0000000000000000"
+  apiKey: "AIzaSyDsDlBM8gjA6-p4PGp7rIYAu_w8r5WDGwQ",
+  authDomain: "ia-workin.firebaseapp.com",
+  databaseURL: "https://ia-workin-default-rtdb.firebaseio.com",
+  projectId: "ia-workin",
+  storageBucket: "ia-workin.firebasestorage.app",
+  messagingSenderId: "866859050773",
+  appId: "1:866859050773:web:91a93a78a867363539eb1c"
 };
 
 // ===================== API KEY GEMINI =====================
-const GEMINI_API_KEY = "SUA_GEMINI_API_KEY";
+const GEMINI_API_KEY = "AQ.Ab8RN6JfnOhwG8wd2CbO9xMYA3pcaiuyAqsPsy2Vhbs4kMoVag";
 const GEMINI_MODEL = "gemini-2.5-flash";
 
 // ===================== CONFIG =====================
