@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Site Builder</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- LOGIN -->
+  <section id="login-screen" class="screen active">
+    <form id="login-form" class="card login-card">
+      <div class="logo">⚡</div>
+      <h1 id="login-title">AI Site Builder</h1>
+      <p class="muted">Acesso restrito ao administrador</p>
+      <label>E-mail<input type="email" id="login-email" required autocomplete="username" /></label>
+      <label>Senha<input type="password" id="login-password" required autocomplete="current-password" /></label>
+      <button type="submit" class="btn primary">Entrar</button>
+      <p id="login-error" class="error"></p>
+    </form>
+  </section>
+
+  <!-- SPINNER -->
+  <section id="loading-screen" class="screen">
+    <div class="spinner"></div>
+    <p class="muted" id="loading-text">Carregando...</p>
+  </section>
+
+  <!-- APP -->
+  <section id="app-screen" class="screen">
+    <header class="topbar">
+      <div class="brand"><span class="logo small">⚡</span><span id="app-title">AI Site Builder</span></div>
+      <nav>
+        <button class="tab-btn active" data-tab="builder">Criar / Editar</button>
+        <button class="tab-btn" data-tab="projects">Projetos</button>
+        <button class="tab-btn" data-tab="layout">Layout</button>
+        <button id="logout-btn" class="btn ghost">Sair</button>
+      </nav>
+    </header>
+
+    <main>
+      <!-- BUILDER -->
+      <div id="tab-builder" class="tab active">
+        <div class="grid">
+          <div class="card">
+            <h2>Descreva o site</h2>
+            <input type="text" id="project-name" placeholder="Nome do projeto" />
+            <textarea id="prompt" rows="8" placeholder="Ex.: Crie uma landing page para uma padaria com cardápio e formulário de contato..."></textarea>
+
+            <div class="upload">
+              <p><strong>Enviar site existente (opcional)</strong></p>
+              <p class="muted small-text">A IA vai analisar os arquivos e aplicar as alterações pedidas.</p>
+              <div class="row">
+                <label class="btn ghost file-label">Arquivos<input type="file" id="upload-files" multiple hidden /></label>
+                <label class="btn ghost file-label">Pasta<input type="file" id="upload-folder" webkitdirectory multiple hidden /></label>
+                <button id="clear-upload" class="btn ghost" type="button">Limpar</button>
+              </div>
+              <ul id="upload-list" class="file-list"></ul>
+            </div>
+
+            <button id="generate-btn" class="btn primary full">Gerar com IA</button>
+            <p id="gen-status" class="muted"></p>
+          </div>
+
+          <div class="card output">
+            <div class="output-head">
+              <h2>Arquivos gerados</h2>
+              <div class="row">
+                <button id="preview-btn" class="btn ghost" disabled>Pré-visualizar</button>
+                <button id="save-btn" class="btn ghost" disabled>Salvar</button>
+                <button id="zip-btn" class="btn primary" disabled>Baixar ZIP</button>
+              </div>
+            </div>
+            <div id="file-tabs" class="file-tabs"></div>
+            <pre id="code-view" class="code"><code>Nenhum arquivo ainda.</code></pre>
+            <div class="row">
+              <button id="download-one" class="btn ghost" disabled>Baixar este arquivo</button>
+              <button id="copy-one" class="btn ghost" disabled>Copiar</button>
+            </div>
+            <p id="ai-notes" class="muted"></p>
+          </div>
+        </div>
+        <div id="preview-wrap" class="card hidden">
+          <div class="output-head"><h2>Pré-visualização</h2><button id="close-preview" class="btn ghost">Fechar</button></div>
+          <iframe id="preview-frame" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+        </div>
+      </div>
+
+      <!-- PROJECTS -->
+      <div id="tab-projects" class="tab">
+        <div class="card">
+          <h2>Projetos salvos</h2>
+          <ul id="project-list" class="project-list"><li class="muted">Nenhum projeto.</li></ul>
+        </div>
+      </div>
+
+      <!-- LAYOUT -->
+      <div id="tab-layout" class="tab">
+        <form id="layout-form" class="card layout-form">
+          <h2>Layout do site</h2>
+          <label>Título<input type="text" id="l-title" /></label>
+          <label>Cor principal<input type="color" id="l-primary" /></label>
+          <label>Cor de fundo<input type="color" id="l-bg" /></label>
+          <label>Cor dos cartões<input type="color" id="l-card" /></label>
+          <label>Cor do texto<input type="color" id="l-text" /></label>
+          <label>Arredondamento (px)<input type="range" id="l-radius" min="0" max="28" /></label>
+          <label>Fonte
+            <select id="l-font">
+              <option value="'Space Grotesk', sans-serif">Space Grotesk</option>
+              <option value="system-ui, sans-serif">Sistema</option>
+              <option value="Georgia, serif">Georgia</option>
+              <option value="'JetBrains Mono', monospace">JetBrains Mono</option>
+            </select>
+          </label>
+          <div class="row">
+            <button type="submit" class="btn primary">Salvar layout</button>
+            <button type="button" id="layout-reset" class="btn ghost">Restaurar padrão</button>
+          </div>
+          <p id="layout-status" class="muted"></p>
+        </form>
+      </div>
+    </main>
+  </section>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
