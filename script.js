@@ -10,7 +10,7 @@ const firebaseConfig = {
 };
 
 // ===================== API KEY GEMINI =====================
-const GEMINI_API_KEY = "AQ.Ab8RN6LmXlYH9SMtLm1OC2IFOE8aZ67vMn82O0ECroyGG4ZLwg";
+const GEMINI_API_KEY = "AQ.Ab8RN6KB7Su5Gwz5a3i6HAp_T7J-2AEOFyvbx-JUF9jG6q13eA";
 const GEMINI_MODEL = "gemini-2.5-flash"; // modelo válido (3.8 não existe)
 const GEMINI_TIMEOUT_MS = 240000; // 4 minutos
 
@@ -162,7 +162,11 @@ async function callGemini(userPrompt) {
     text += "\n\nARQUIVOS EXISTENTES DO SITE (analise e aplique as alterações pedidas, devolvendo todos os arquivos atualizados):\n";
     uploadedFiles.forEach((f) => (text += `\n----- ${f.name} -----\n${f.content}\n`));
   }
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+  // Chaves "AIza..." = Google AI Studio; chaves "AQ...." = Vertex AI (modo express)
+  const KEY = GEMINI_API_KEY.trim();
+  const url = KEY.startsWith("AQ.")
+    ? `https://aiplatform.googleapis.com/v1/publishers/google/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(KEY)}`
+    : `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(KEY)}`;
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), GEMINI_TIMEOUT_MS);
   let res;
