@@ -11,7 +11,7 @@ const firebaseConfig = {
 
 // ===================== API KEY GEMINI =====================
 const GEMINI_API_KEY = "AQ.Ab8RN6KB7Su5Gwz5a3i6HAp_T7J-2AEOFyvbx-JUF9jG6q13eA";
-const GEMINI_MODEL = "gemini-2.5-flash";
+const GEMINI_MODEL = "gemini-3.8-flash";
 
 // ===================== CONFIG =====================
 const ADMIN_EMAIL = "admin@workinstore.org";
