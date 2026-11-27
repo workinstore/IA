@@ -10,7 +10,7 @@ const firebaseConfig = {
 };
 
 // ===================== API KEY GEMINI =====================
-const GEMINI_API_KEY = "AQ.Ab8RN6KB7Su5Gwz5a3i6HAp_T7J-2AEOFyvbx-JUF9jG6q13eA";
+const GEMINI_API_KEY = "AQ.Ab8RN6LmXlYH9SMtLm1OC2IFOE8aZ67vMn82O0ECroyGG4ZLwg";
 const GEMINI_MODEL = "gemini-2.5-flash"; // modelo válido (3.8 não existe)
 const GEMINI_TIMEOUT_MS = 240000; // 4 minutos
 
