@@ -11,7 +11,8 @@ const firebaseConfig = {
 
 // ===================== API KEY GEMINI =====================
 const GEMINI_API_KEY = "AQ.Ab8RN6KB7Su5Gwz5a3i6HAp_T7J-2AEOFyvbx-JUF9jG6q13eA";
-const GEMINI_MODEL = "gemini-3.8-flash";
+const GEMINI_MODEL = "gemini-2.5-flash"; // modelo válido (3.8 não existe)
+const GEMINI_TIMEOUT_MS = 240000; // 4 minutos
 
 // ===================== CONFIG =====================
 const ADMIN_EMAIL = "admin@workinstore.org";
@@ -161,21 +162,52 @@ async function callGemini(userPrompt) {
     text += "\n\nARQUIVOS EXISTENTES DO SITE (analise e aplique as alterações pedidas, devolvendo todos os arquivos atualizados):\n";
     uploadedFiles.forEach((f) => (text += `\n----- ${f.name} -----\n${f.content}\n`));
   }
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-      contents: [{ role: "user", parts: [{ text }] }],
-      generationConfig: { responseMimeType: "application/json", temperature: 0.7 }
-    })
-  });
-  if (!res.ok) throw new Error("Erro do Gemini: " + res.status + " " + (await res.text()));
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), GEMINI_TIMEOUT_MS);
+  let res;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      signal: ctrl.signal,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        contents: [{ role: "user", parts: [{ text }] }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          temperature: 0.7,
+          maxOutputTokens: 65536,
+          thinkingConfig: { thinkingBudget: 0 }
+        }
+      })
+    });
+  } catch (e) {
+    if (e.name === "AbortError") throw new Error("O Gemini demorou demais para responder. Tente um pedido menor.");
+    throw new Error("Não foi possível conectar ao Gemini (verifique internet/chave): " + e.message);
+  } finally {
+    clearTimeout(timer);
+  }
+  if (!res.ok) {
+    let msg = await res.text();
+    try { msg = JSON.parse(msg).error.message; } catch (_) {}
+    throw new Error("Erro do Gemini (" + res.status + "): " + msg);
+  }
   const data = await res.json();
-  const raw = data?.candidates?.[0]?.content?.parts?.map((p) => p.text).join("") || "";
-  const clean = raw.replace(/^```(json)?/i, "").replace(/```$/, "").trim();
-  const parsed = JSON.parse(clean);
+  const cand = data?.candidates?.[0];
+  if (!cand) throw new Error("O Gemini não retornou resposta" + (data?.promptFeedback?.blockReason ? " (bloqueado: " + data.promptFeedback.blockReason + ")" : "") + ".");
+  const raw = cand.content?.parts?.map((p) => p.text || "").join("") || "";
+  if (!raw) throw new Error("Resposta vazia do Gemini (motivo: " + (cand.finishReason || "desconhecido") + ").");
+  let clean = raw.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim();
+  const a = clean.indexOf("{"), b = clean.lastIndexOf("}");
+  if (a > -1 && b > a) clean = clean.slice(a, b + 1);
+  let parsed;
+  try { parsed = JSON.parse(clean); }
+  catch (e) {
+    throw new Error(cand.finishReason === "MAX_TOKENS"
+      ? "A resposta ficou grande demais e foi cortada. Peça um site mais simples."
+      : "A IA devolveu um formato inválido. Tente novamente.");
+  }
   if (!Array.isArray(parsed.files) || !parsed.files.length) throw new Error("Resposta sem arquivos.");
   return parsed;
 }
@@ -186,6 +218,10 @@ $("generate-btn").addEventListener("click", async () => {
   const btn = $("generate-btn");
   btn.disabled = true;
   btn.innerHTML = '<span class="spinner" style="width:18px;height:18px;border-width:3px"></span>';
+  const t0 = Date.now();
+  const tick = setInterval(() => {
+    $("gen-status").textContent = `A IA está gerando seu site... (${Math.round((Date.now() - t0) / 1000)}s)`;
+  }, 1000);
   $("gen-status").textContent = "A IA está gerando seu site...";
   try {
     const result = await callGemini(prompt);
@@ -199,6 +235,7 @@ $("generate-btn").addEventListener("click", async () => {
     console.error(err);
     $("gen-status").textContent = "Falha: " + err.message;
   } finally {
+    clearInterval(tick);
     btn.disabled = false;
     btn.textContent = "Gerar com IA";
   }
